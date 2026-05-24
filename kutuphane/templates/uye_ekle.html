@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Yeni Üye{% endblock %}
+{% block page_title %}<i class="bi bi-person-plus me-2"></i>Yeni Üye Ekle{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-body p-4">
+                <form method="post">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Ad Soyad *</label>
+                        <input type="text" name="ad_soyad" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">E-posta *</label>
+                        <input type="email" name="email" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Telefon</label>
+                        <input type="text" name="telefon" class="form-control">
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Üyelik Başlangıcı *</label>
+                            <input type="date" name="uyelik_tarihi" class="form-control" required value="{{ today }}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Üyelik Bitişi *</label>
+                            <input type="date" name="bitis_tarihi" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Üyelik Türü *</label>
+                        <select name="uyelik_turu" class="form-select" required>
+                            <option value="standart">Standart</option>
+                            <option value="ogrenci">Öğrenci</option>
+                            <option value="akademisyen">Akademisyen</option>
+                            <option value="kurumsal">Kurumsal</option>
+                        </select>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-success"><i class="bi bi-check-circle me-1"></i>Kaydet</button>
+                        <a href="{{ url_for('uyeler') }}" class="btn btn-outline-secondary">İptal</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

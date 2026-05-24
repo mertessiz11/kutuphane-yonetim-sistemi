@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Üyeler{% endblock %}
+{% block page_title %}<i class="bi bi-people me-2"></i>Üye Yönetimi{% endblock %}
+{% block content %}
+<div class="card mb-3">
+    <div class="card-body py-3 d-flex justify-content-between align-items-center gap-3">
+        <form method="get" class="d-flex gap-2 flex-grow-1">
+            <div class="input-group search-bar">
+                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                <input type="text" name="arama" value="{{ arama }}" class="form-control" placeholder="Ad veya e-posta ara...">
+            </div>
+            <button class="btn btn-primary" type="submit">Ara</button>
+            <a href="{{ url_for('uyeler') }}" class="btn btn-outline-secondary">Temizle</a>
+        </form>
+        <a href="{{ url_for('uye_ekle') }}" class="btn btn-success"><i class="bi bi-person-plus me-1"></i>Yeni Üye</a>
+    </div>
+</div>
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr><th>#</th><th>Ad Soyad</th><th>E-posta</th><th>Üyelik Türü</th><th>Bitiş</th><th>Aktif Ödünç</th><th>Ödenmemiş Ceza</th><th></th></tr>
+            </thead>
+            <tbody>
+                {% for u in uyeler %}
+                <tr>
+                    <td class="text-muted">{{ u.uye_id }}</td>
+                    <td class="fw-semibold">{{ u.ad_soyad }}</td>
+                    <td><small>{{ u.email }}</small></td>
+                    <td><span class="badge bg-info text-dark">{{ u.uyelik_turu }}</span></td>
+                    <td>
+                        <small class="{% if u.bitis_tarihi < today %}text-danger fw-bold{% endif %}">
+                            {{ u.bitis_tarihi.strftime('%d.%m.%Y') if u.bitis_tarihi else '—' }}
+                        </small>
+                    </td>
+                    <td>
+                        {% if u.aktif_odunc > 0 %}
+                            <span class="badge bg-warning text-dark">{{ u.aktif_odunc }}</span>
+                        {% else %}—{% endif %}
+                    </td>
+                    <td>
+                        {% if u.odenmemis_ceza > 0 %}
+                            <span class="badge bg-danger">{{ "%.2f"|format(u.odenmemis_ceza) }}₺</span>
+                        {% else %}—{% endif %}
+                    </td>
+                    <td>
+                        <a href="{{ url_for('uye_detay', uid=u.uye_id) }}" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-eye"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="8" class="text-center text-muted py-4">Üye bulunamadı.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

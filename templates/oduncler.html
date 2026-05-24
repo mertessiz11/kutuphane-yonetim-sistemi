@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}Ödünç İşlemleri{% endblock %}
+{% block page_title %}<i class="bi bi-arrow-left-right me-2"></i>Ödünç İşlemleri{% endblock %}
+{% block content %}
+<div class="card mb-3">
+    <div class="card-body py-3 d-flex justify-content-between align-items-center">
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('oduncler') }}" class="btn btn-sm {% if not durum %}btn-primary{% else %}btn-outline-secondary{% endif %}">Tümü</a>
+            <a href="{{ url_for('oduncler') }}?durum=aktif" class="btn btn-sm {% if durum=='aktif' %}btn-warning{% else %}btn-outline-secondary{% endif %}">Aktif</a>
+            <a href="{{ url_for('oduncler') }}?durum=gecikti" class="btn btn-sm {% if durum=='gecikti' %}btn-danger{% else %}btn-outline-secondary{% endif %}">Gecikmiş</a>
+            <a href="{{ url_for('oduncler') }}?durum=iade_edildi" class="btn btn-sm {% if durum=='iade_edildi' %}btn-success{% else %}btn-outline-secondary{% endif %}">İade Edildi</a>
+        </div>
+        <a href="{{ url_for('odunc_ver') }}" class="btn btn-primary"><i class="bi bi-plus-circle me-1"></i>Ödünç Ver</a>
+    </div>
+</div>
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr><th>#</th><th>Üye</th><th>Materyal</th><th>Ödünç Tarihi</th><th>İade Tarihi</th><th>Gecikme</th><th>Durum</th><th>İşlem</th></tr>
+            </thead>
+            <tbody>
+                {% for o in oduncler %}
+                <tr class="{% if o.durum=='gecikti' %}table-danger{% elif o.durum=='aktif' %}table-warning{% endif %}" style="--bs-table-bg-type: transparent">
+                    <td class="text-muted">{{ o.odunc_id }}</td>
+                    <td class="fw-semibold">{{ o.ad_soyad }}</td>
+                    <td style="max-width:200px" class="text-truncate">{{ o.baslik }}</td>
+                    <td><small>{{ o.odunc_tarihi.strftime('%d.%m.%Y') }}</small></td>
+                    <td><small>{{ o.iade_tarihi.strftime('%d.%m.%Y') }}</small></td>
+                    <td>
+                        {% if o.gecikme_gun and o.gecikme_gun > 0 %}
+                            <span class="badge bg-danger">{{ o.gecikme_gun }} gün</span>
+                        {% else %}—{% endif %}
+                    </td>
+                    <td><span class="badge durum-{{ o.durum }}">{{ o.durum }}</span></td>
+                    <td>
+                        {% if o.durum in ['aktif','gecikti'] %}
+                        <form method="post" action="{{ url_for('odunc_iade', oid=o.odunc_id) }}" style="display:inline">
+                            <button type="submit" class="btn btn-sm btn-success" onclick="return confirm('İade alınsın mı?')">
+                                <i class="bi bi-check-circle"></i> İade Al
+                            </button>
+                        </form>
+                        {% else %}—{% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="8" class="text-center text-muted py-4">Kayıt bulunamadı.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

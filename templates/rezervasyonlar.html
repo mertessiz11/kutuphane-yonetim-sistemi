@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Rezervasyonlar{% endblock %}
+{% block page_title %}<i class="bi bi-bookmark-check me-2"></i>Rezervasyonlar{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-end mb-3">
+    <a href="{{ url_for('rezervasyon_ekle') }}" class="btn btn-primary"><i class="bi bi-plus-circle me-1"></i>Rezervasyon Ekle</a>
+</div>
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr><th>#</th><th>Üye</th><th>Materyal</th><th>Talep Tarihi</th><th>Son Geçerlilik</th><th>Durum</th><th>İşlem</th></tr>
+            </thead>
+            <tbody>
+                {% for r in rezervasyonlar %}
+                <tr>
+                    <td class="text-muted">{{ r.rezervasyon_id }}</td>
+                    <td class="fw-semibold">{{ r.ad_soyad }}</td>
+                    <td>{{ r.baslik }}</td>
+                    <td><small>{{ r.talep_tarihi.strftime('%d.%m.%Y') if r.talep_tarihi else '—' }}</small></td>
+                    <td><small>{{ r.son_gecerlilik.strftime('%d.%m.%Y') if r.son_gecerlilik else '—' }}</small></td>
+                    <td><span class="badge durum-{{ r.durum }}">{{ r.durum }}</span></td>
+                    <td>
+                        {% if r.durum == 'bekliyor' %}
+                        <form method="post" action="{{ url_for('rezervasyon_iptal', rid=r.rezervasyon_id) }}" style="display:inline">
+                            <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('İptal edilsin mi?')">
+                                <i class="bi bi-x-circle"></i> İptal
+                            </button>
+                        </form>
+                        {% else %}—{% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7" class="text-center text-muted py-4">Rezervasyon bulunamadı.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

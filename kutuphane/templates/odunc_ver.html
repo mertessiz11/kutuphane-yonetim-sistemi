@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Ödünç Ver{% endblock %}
+{% block page_title %}<i class="bi bi-plus-circle me-2"></i>Ödünç Ver{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-body p-4">
+                <form method="post">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Üye *</label>
+                        <select name="uye_id" class="form-select" required>
+                            <option value="">Üye seçin...</option>
+                            {% for u in uyeler %}
+                            <option value="{{ u.uye_id }}">{{ u.ad_soyad }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Materyal *</label>
+                        <select name="materyal_id" class="form-select" required>
+                            <option value="">Materyal seçin...</option>
+                            {% for m in materyaller %}
+                            <option value="{{ m.materyal_id }}">{{ m.baslik }} ({{ m.mevcut_adet }} adet müsait)</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">İşlemi Yapan Personel *</label>
+                        <select name="personel_id" class="form-select" required>
+                            <option value="">Personel seçin...</option>
+                            {% for p in personeller %}
+                            <option value="{{ p.personel_id }}">{{ p.ad_soyad }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Ödünç Süresi (Gün)</label>
+                        <input type="number" name="sure_gun" class="form-control" value="14" min="1" max="90">
+                        <div class="form-text">Varsayılan: 14 gün</div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-1"></i>Ödünç Ver</button>
+                        <a href="{{ url_for('oduncler') }}" class="btn btn-outline-secondary">İptal</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

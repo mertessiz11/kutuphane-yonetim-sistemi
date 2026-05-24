@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard — Kütüphane YS{% endblock %}
+{% block page_title %}<i class="bi bi-speedometer2 me-2"></i>Dashboard{% endblock %}
+
+{% block content %}
+<!-- İSTATİSTİK KARTLARI -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4 col-lg-2">
+        <div class="stat-card">
+            <div class="icon" style="background:#dbeafe"><i class="bi bi-collection" style="color:#1e40af"></i></div>
+            <div>
+                <div class="value text-primary">{{ stats.get('toplam_materyal',0) }}</div>
+                <div class="label">Toplam Materyal</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 col-lg-2">
+        <div class="stat-card">
+            <div class="icon" style="background:#d1fae5"><i class="bi bi-people" style="color:#065f46"></i></div>
+            <div>
+                <div class="value text-success">{{ stats.get('toplam_uye',0) }}</div>
+                <div class="label">Aktif Üye</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 col-lg-2">
+        <div class="stat-card">
+            <div class="icon" style="background:#fef3c7"><i class="bi bi-arrow-left-right" style="color:#92400e"></i></div>
+            <div>
+                <div class="value text-warning">{{ stats.get('aktif_odunc',0) }}</div>
+                <div class="label">Aktif Ödünç</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 col-lg-2">
+        <div class="stat-card">
+            <div class="icon" style="background:#fee2e2"><i class="bi bi-clock-history" style="color:#991b1b"></i></div>
+            <div>
+                <div class="value text-danger">{{ stats.get('gecikme_sayisi',0) }}</div>
+                <div class="label">Gecikmiş İade</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 col-lg-2">
+        <div class="stat-card">
+            <div class="icon" style="background:#fce7f3"><i class="bi bi-cash-coin" style="color:#9d174d"></i></div>
+            <div>
+                <div class="value" style="color:#9d174d;font-size:1.4rem">{{ "%.0f"|format(stats.get('odenmemis_ceza',0)) }}₺</div>
+                <div class="label">Ödenmemiş Ceza</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 col-lg-2">
+        <div class="stat-card">
+            <div class="icon" style="background:#ede9fe"><i class="bi bi-bookmark-check" style="color:#5b21b6"></i></div>
+            <div>
+                <div class="value" style="color:#5b21b6">{{ stats.get('bekleyen_rezervasyon',0) }}</div>
+                <div class="label">Bekleyen Rezerv.</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <!-- Son Ödünçler -->
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h6 class="mb-0 fw-bold"><i class="bi bi-clock-history me-2 text-primary"></i>Son Ödünç İşlemleri</h6>
+                <a href="{{ url_for('oduncler') }}" class="btn btn-sm btn-outline-primary">Tümü</a>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr><th>Üye</th><th>Materyal</th><th>Ödünç Tarihi</th><th>Durum</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for o in son_oduncler %}
+                        <tr>
+                            <td class="fw-semibold">{{ o.ad_soyad }}</td>
+                            <td class="text-truncate" style="max-width:180px">{{ o.baslik }}</td>
+                            <td><small>{{ o.odunc_tarihi.strftime('%d.%m.%Y') if o.odunc_tarihi else '-' }}</small></td>
+                            <td>
+                                <span class="badge durum-{{ o.durum }}">{{ o.durum }}</span>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="4" class="text-center text-muted py-3">Veri yok</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Popüler Materyaller -->
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-header bg-white py-3">
+                <h6 class="mb-0 fw-bold"><i class="bi bi-trophy me-2 text-warning"></i>En Çok Ödünç Alınan</h6>
+            </div>
+            <div class="card-body">
+                {% set max_sayi = populer[0].sayi if populer else 1 %}
+                {% for m in populer %}
+                <div class="d-flex align-items-center mb-3">
+                    <span class="badge bg-primary me-3" style="width:24px;height:24px;display:flex;align-items:center;justify-content:center;border-radius:50%">{{ loop.index }}</span>
+                    <div class="flex-grow-1">
+                        <div class="fw-semibold" style="font-size:.9rem">{{ m.baslik }}</div>
+                        <div class="progress mt-1" style="height:4px">
+                            <div class="progress-bar bg-primary" style="width:{{ (m.sayi / max_sayi * 100)|int }}%"></div>
+                        </div>
+                    </div>
+                    <span class="ms-3 text-muted fw-bold">{{ m.sayi }}</span>
+                </div>
+                {% else %}
+                <p class="text-muted text-center">Veri yok</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Hızlı Erişim -->
+<div class="row g-3 mt-1">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-white py-3">
+                <h6 class="mb-0 fw-bold"><i class="bi bi-lightning me-2 text-warning"></i>Hızlı İşlemler</h6>
+            </div>
+            <div class="card-body d-flex gap-3 flex-wrap">
+                <a href="{{ url_for('odunc_ver') }}" class="btn btn-primary"><i class="bi bi-plus-circle me-2"></i>Ödünç Ver</a>
+                <a href="{{ url_for('uye_ekle') }}" class="btn btn-success"><i class="bi bi-person-plus me-2"></i>Üye Ekle</a>
+                <a href="{{ url_for('rezervasyon_ekle') }}" class="btn btn-info text-white"><i class="bi bi-bookmark-plus me-2"></i>Rezervasyon Ekle</a>
+                <a href="{{ url_for('oduncler') }}?durum=gecikti" class="btn btn-danger"><i class="bi bi-exclamation-triangle me-2"></i>Gecikmiş İadeler</a>
+                <a href="{{ url_for('istatistik') }}" class="btn btn-outline-secondary"><i class="bi bi-bar-chart me-2"></i>Raporlar</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

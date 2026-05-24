@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}Katalog{% endblock %}
+{% block page_title %}<i class="bi bi-collection me-2"></i>Materyal Kataloğu{% endblock %}
+{% block content %}
+<div class="card mb-3">
+    <div class="card-body py-3">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-md-5">
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input type="text" name="arama" value="{{ arama }}" class="form-control" placeholder="Başlık veya yazar ara...">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <select name="tur" class="form-select">
+                    <option value="">Tüm Türler</option>
+                    {% for t in ['kitap','dergi','tez','dvd','harita','diger'] %}
+                    <option value="{{ t }}" {% if tur==t %}selected{% endif %}>{{ t|title }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button class="btn btn-primary w-100" type="submit"><i class="bi bi-search me-1"></i>Ara</button>
+            </div>
+            <div class="col-md-2">
+                <a href="{{ url_for('katalog') }}" class="btn btn-outline-secondary w-100">Temizle</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-white py-3 d-flex justify-content-between">
+        <h6 class="mb-0 fw-bold">{{ materyaller|length }} materyal listeleniyor</h6>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th><th>Başlık</th><th>Yazar(lar)</th><th>Tür</th>
+                        <th>Yıl</th><th>Dil</th><th>Stok</th><th>İşlem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for m in materyaller %}
+                    <tr>
+                        <td class="text-muted">{{ m.materyal_id }}</td>
+                        <td>
+                            <a href="{{ url_for('materyal_detay', mid=m.materyal_id) }}" class="fw-semibold text-decoration-none">
+                                {{ m.baslik }}
+                            </a>
+                            {% if m.isbn %}<br><small class="text-muted">ISBN: {{ m.isbn }}</small>{% endif %}
+                        </td>
+                        <td><small>{{ m.yazarlar or '—' }}</small></td>
+                        <td><span class="badge bg-secondary">{{ m.tur }}</span></td>
+                        <td>{{ m.yayin_yili or '—' }}</td>
+                        <td><small>{{ m.dil }}</small></td>
+                        <td>
+                            {% if m.mevcut_adet > 0 %}
+                                <span class="badge bg-success">{{ m.mevcut_adet }}/{{ m.toplam_adet }}</span>
+                            {% else %}
+                                <span class="badge bg-danger">Stokta Yok</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('materyal_detay', mid=m.materyal_id) }}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="8" class="text-center text-muted py-4">Materyal bulunamadı.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

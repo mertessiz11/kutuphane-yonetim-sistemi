@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Ceza Takibi{% endblock %}
+{% block page_title %}<i class="bi bi-exclamation-circle me-2"></i>Ceza Takibi{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr><th>#</th><th>Üye</th><th>Materyal</th><th>Gecikme</th><th>Tutar</th><th>Durum</th><th>Ödeme Tarihi</th><th>İşlem</th></tr>
+            </thead>
+            <tbody>
+                {% for c in cezalar %}
+                <tr class="{% if not c.odendi %}table-danger{% endif %}" style="--bs-table-bg-type: transparent">
+                    <td class="text-muted">{{ c.ceza_id }}</td>
+                    <td class="fw-semibold">{{ c.ad_soyad }}</td>
+                    <td style="max-width:180px" class="text-truncate">{{ c.baslik }}</td>
+                    <td>
+                        {% if c.gecikme_gun %}
+                            <span class="badge bg-danger">{{ c.gecikme_gun }} gün</span>
+                        {% else %}—{% endif %}
+                    </td>
+                    <td class="fw-bold">{{ "%.2f"|format(c.tutar) }}₺</td>
+                    <td>
+                        {% if c.odendi %}
+                            <span class="badge bg-success">Ödendi</span>
+                        {% else %}
+                            <span class="badge bg-danger">Ödenmedi</span>
+                        {% endif %}
+                    </td>
+                    <td><small>{{ c.odeme_tarihi.strftime('%d.%m.%Y') if c.odeme_tarihi else '—' }}</small></td>
+                    <td>
+                        {% if not c.odendi %}
+                        <form method="post" action="{{ url_for('ceza_ode', cid=c.ceza_id) }}" style="display:inline">
+                            <button type="submit" class="btn btn-sm btn-success" onclick="return confirm('Ceza ödendi olarak işaretlensin mi?')">
+                                <i class="bi bi-cash-coin"></i> Ödendi
+                            </button>
+                        </form>
+                        {% else %}—{% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="8" class="text-center text-muted py-4">Ceza kaydı bulunamadı.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

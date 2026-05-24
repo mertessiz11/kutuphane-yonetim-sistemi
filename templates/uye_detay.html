@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block title %}{{ uye.ad_soyad }}{% endblock %}
+{% block page_title %}<i class="bi bi-person me-2"></i>Üye Detayı{% endblock %}
+{% block content %}
+<div class="row g-3">
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-body text-center py-4">
+                <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width:64px;height:64px;font-size:1.5rem">
+                    {{ uye.ad_soyad[0] }}
+                </div>
+                <h5 class="fw-bold mb-1">{{ uye.ad_soyad }}</h5>
+                <p class="text-muted mb-2">{{ uye.email }}</p>
+                <span class="badge bg-info text-dark">{{ uye.uyelik_turu }}</span>
+                <span class="badge {% if uye.aktif %}bg-success{% else %}bg-danger{% endif %} ms-1">
+                    {% if uye.aktif %}Aktif{% else %}Pasif{% endif %}
+                </span>
+            </div>
+            <div class="card-footer bg-white">
+                <table class="table table-sm mb-0">
+                    <tr><th>Telefon</th><td>{{ uye.telefon or '—' }}</td></tr>
+                    <tr><th>Üyelik Başlangıcı</th><td>{{ uye.uyelik_tarihi.strftime('%d.%m.%Y') if uye.uyelik_tarihi else '—' }}</td></tr>
+                    <tr><th>Üyelik Bitişi</th><td>{{ uye.bitis_tarihi.strftime('%d.%m.%Y') if uye.bitis_tarihi else '—' }}</td></tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card mb-3">
+            <div class="card-header bg-white py-3">
+                <h6 class="mb-0 fw-bold"><i class="bi bi-arrow-left-right me-2"></i>Ödünç Geçmişi</h6>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-sm mb-0">
+                    <thead class="table-light">
+                        <tr><th>Materyal</th><th>Ödünç</th><th>İade Tarihi</th><th>Fiili İade</th><th>Durum</th><th>Ceza</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for o in oduncler %}
+                        <tr>
+                            <td style="max-width:160px" class="text-truncate">{{ o.baslik }}</td>
+                            <td><small>{{ o.odunc_tarihi.strftime('%d.%m.%Y') }}</small></td>
+                            <td><small>{{ o.iade_tarihi.strftime('%d.%m.%Y') }}</small></td>
+                            <td><small>{{ o.gercek_iade.strftime('%d.%m.%Y') if o.gercek_iade else '—' }}</small></td>
+                            <td><span class="badge durum-{{ o.durum }}">{{ o.durum }}</span></td>
+                            <td>
+                                {% if o.tutar %}
+                                    <span class="badge {% if o.odendi %}bg-success{% else %}bg-danger{% endif %}">
+                                        {{ "%.2f"|format(o.tutar) }}₺
+                                    </span>
+                                {% else %}—{% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="6" class="text-center text-muted py-3">Ödünç geçmişi yok</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header bg-white py-3">
+                <h6 class="mb-0 fw-bold"><i class="bi bi-bookmark-check me-2"></i>Rezervasyonlar</h6>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-sm mb-0">
+                    <thead class="table-light">
+                        <tr><th>Materyal</th><th>Talep Tarihi</th><th>Son Geçerlilik</th><th>Durum</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for r in rezervasyonlar %}
+                        <tr>
+                            <td>{{ r.baslik }}</td>
+                            <td><small>{{ r.talep_tarihi.strftime('%d.%m.%Y') if r.talep_tarihi else '—' }}</small></td>
+                            <td><small>{{ r.son_gecerlilik.strftime('%d.%m.%Y') if r.son_gecerlilik else '—' }}</small></td>
+                            <td><span class="badge durum-{{ r.durum }}">{{ r.durum }}</span></td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="4" class="text-center text-muted py-3">Rezervasyon yok</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="mt-3">
+    <a href="{{ url_for('uyeler') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Geri</a>
+</div>
+{% endblock %}

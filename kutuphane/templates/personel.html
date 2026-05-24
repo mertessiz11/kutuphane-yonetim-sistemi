@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Personel{% endblock %}
+{% block page_title %}<i class="bi bi-person-badge me-2"></i>Personel Yönetimi{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr><th>#</th><th>Ad Soyad</th><th>E-posta</th><th>Telefon</th><th>Rol</th><th>Durum</th><th>Toplam İşlem</th></tr>
+            </thead>
+            <tbody>
+                {% for p in personel_list %}
+                <tr>
+                    <td class="text-muted">{{ p.personel_id }}</td>
+                    <td class="fw-semibold">{{ p.ad_soyad }}</td>
+                    <td><small>{{ p.email }}</small></td>
+                    <td><small>{{ p.telefon or '—' }}</small></td>
+                    <td>
+                        {% if p.rol == 'yonetici' %}
+                            <span class="badge bg-danger">{{ p.rol }}</span>
+                        {% elif p.rol == 'kutuphanci' %}
+                            <span class="badge bg-primary">{{ p.rol }}</span>
+                        {% else %}
+                            <span class="badge bg-secondary">{{ p.rol }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge {% if p.aktif %}bg-success{% else %}bg-secondary{% endif %}">
+                            {% if p.aktif %}Aktif{% else %}Pasif{% endif %}
+                        </span>
+                    </td>
+                    <td><span class="badge bg-info text-dark">{{ p.islem_sayisi }} ödünç</span></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7" class="text-center text-muted py-4">Personel bulunamadı.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

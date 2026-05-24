@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}{{ m.baslik }}{% endblock %}
+{% block page_title %}<i class="bi bi-book me-2"></i>Materyal Detayı{% endblock %}
+{% block content %}
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0 fw-bold text-primary">{{ m.baslik }}</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <tr><th width="140">ISBN</th><td>{{ m.isbn or '—' }}</td></tr>
+                    <tr><th>Tür</th><td><span class="badge bg-secondary">{{ m.tur }}</span></td></tr>
+                    <tr><th>Yazar(lar)</th><td>{{ m.yazarlar or '—' }}</td></tr>
+                    <tr><th>Kategori(ler)</th><td>{{ m.kategoriler or '—' }}</td></tr>
+                    <tr><th>Yayın Yılı</th><td>{{ m.yayin_yili or '—' }}</td></tr>
+                    <tr><th>Yayınevi</th><td>{{ m.yayinevi or '—' }}</td></tr>
+                    <tr><th>Dil</th><td>{{ m.dil }}</td></tr>
+                    <tr><th>Raf Konumu</th><td>{{ m.raf_konumu or '—' }}</td></tr>
+                    <tr><th>Toplam Adet</th><td>{{ m.toplam_adet }}</td></tr>
+                    <tr><th>Mevcut Adet</th><td>
+                        {% if m.mevcut_adet > 0 %}
+                            <span class="badge bg-success fs-6">{{ m.mevcut_adet }} adet müsait</span>
+                        {% else %}
+                            <span class="badge bg-danger fs-6">Stokta Yok</span>
+                        {% endif %}
+                    </td></tr>
+                </table>
+                {% if dijital %}
+                <div class="alert alert-info mt-3">
+                    <i class="bi bi-file-earmark-pdf me-2"></i>
+                    <strong>Dijital İçerik:</strong> {{ dijital.format|upper }} — 
+                    {{ "%.1f"|format(dijital.dosya_boyutu/1048576) }} MB —
+                    {% if dijital.erisim_acik %}
+                        <span class="badge bg-success">Herkese Açık</span>
+                    {% else %}
+                        <span class="badge bg-warning text-dark">Üyelere Özel</span>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-header bg-white py-3">
+                <h6 class="mb-0 fw-bold"><i class="bi bi-clock-history me-2"></i>Ödünç Geçmişi</h6>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-sm mb-0">
+                    <thead class="table-light">
+                        <tr><th>Üye</th><th>Ödünç</th><th>İade</th><th>Durum</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for o in odunc_gecmis %}
+                        <tr>
+                            <td>{{ o.ad_soyad }}</td>
+                            <td><small>{{ o.odunc_tarihi.strftime('%d.%m.%Y') }}</small></td>
+                            <td><small>{{ o.iade_tarihi.strftime('%d.%m.%Y') }}</small></td>
+                            <td><span class="badge durum-{{ o.durum }}">{{ o.durum }}</span></td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="4" class="text-center text-muted py-3">Geçmiş yok</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="mt-3 d-flex gap-2">
+            <a href="{{ url_for('odunc_ver') }}" class="btn btn-primary"><i class="bi bi-plus-circle me-1"></i>Ödünç Ver</a>
+            <a href="{{ url_for('katalog') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Geri</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

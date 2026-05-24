@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+{% block title %}İstatistikler{% endblock %}
+{% block page_title %}<i class="bi bi-bar-chart-line me-2"></i>İstatistik & Raporlar{% endblock %}
+{% block content %}
+<div class="row g-3 mb-3">
+    <!-- Aylık Ödünç Trendi -->
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-header bg-white py-3">
+                <h6 class="mb-0 fw-bold"><i class="bi bi-graph-up me-2 text-primary"></i>Aylık Ödünç Trendi (Son 6 Ay)</h6>
+            </div>
+            <div class="card-body">
+                <canvas id="aylikChart" height="100"></canvas>
+            </div>
+        </div>
+    </div>
+    <!-- Üyelik Türü Dağılımı -->
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header bg-white py-3">
+                <h6 class="mb-0 fw-bold"><i class="bi bi-pie-chart me-2 text-success"></i>Üyelik Türü Dağılımı</h6>
+            </div>
+            <div class="card-body d-flex align-items-center justify-content-center">
+                <canvas id="uyelikChart" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <!-- Materyal Türü Dağılımı -->
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header bg-white py-3">
+                <h6 class="mb-0 fw-bold"><i class="bi bi-collection me-2 text-info"></i>Materyal Türü Dağılımı</h6>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-sm mb-0">
+                    <thead class="table-light"><tr><th>Tür</th><th class="text-end">Adet</th></tr></thead>
+                    <tbody>
+                        {% for t in tur_dagilim %}
+                        <tr>
+                            <td><span class="badge bg-secondary">{{ t.tur }}</span></td>
+                            <td class="text-end fw-bold">{{ t.sayi }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <!-- En Aktif Üyeler -->
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header bg-white py-3">
+                <h6 class="mb-0 fw-bold"><i class="bi bi-trophy me-2 text-warning"></i>En Aktif Üyeler</h6>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-sm mb-0">
+                    <thead class="table-light"><tr><th>Üye</th><th class="text-end">Ödünç</th></tr></thead>
+                    <tbody>
+                        {% for u in en_aktif_uyeler %}
+                        <tr>
+                            <td class="fw-semibold">{{ u.ad_soyad }}</td>
+                            <td class="text-end"><span class="badge bg-primary">{{ u.odunc_sayisi }}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <!-- En Popüler Materyaller -->
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header bg-white py-3">
+                <h6 class="mb-0 fw-bold"><i class="bi bi-star me-2 text-danger"></i>En Popüler Materyaller</h6>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-sm mb-0">
+                    <thead class="table-light"><tr><th>Materyal</th><th class="text-end">Ödünç</th></tr></thead>
+                    <tbody>
+                        {% for m in en_populer %}
+                        <tr>
+                            <td style="max-width:150px" class="text-truncate">{{ m.baslik }}</td>
+                            <td class="text-end"><span class="badge bg-success">{{ m.sayi }}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Aylık Trend Grafiği
+const aylikData = {
+    labels: [{% for a in aylik %}'{{ a.ay }}'{% if not loop.last %},{% endif %}{% endfor %}],
+    datasets: [{
+        label: 'Ödünç Sayısı',
+        data: [{% for a in aylik %}{{ a.sayi }}{% if not loop.last %},{% endif %}{% endfor %}],
+        borderColor: '#2E75B6',
+        backgroundColor: 'rgba(46,117,182,0.1)',
+        fill: true, tension: 0.4, pointRadius: 5
+    }]
+};
+new Chart(document.getElementById('aylikChart'), {
+    type: 'line', data: aylikData,
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+});
+
+// Üyelik Türü Pasta Grafiği
+const uyelikData = {
+    labels: [{% for u in uyelik_dagilim %}'{{ u.uyelik_turu }}'{% if not loop.last %},{% endif %}{% endfor %}],
+    datasets: [{
+        data: [{% for u in uyelik_dagilim %}{{ u.sayi }}{% if not loop.last %},{% endif %}{% endfor %}],
+        backgroundColor: ['#2E75B6','#70AD47','#ED7D31','#FFC000'],
+    }]
+};
+new Chart(document.getElementById('uyelikChart'), {
+    type: 'doughnut', data: uyelikData,
+    options: { plugins: { legend: { position: 'bottom' } } }
+});
+</script>
+{% endblock %}
